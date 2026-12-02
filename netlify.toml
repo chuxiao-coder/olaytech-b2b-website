@@ -1,3 +1,6 @@
 [build]
   command = "python3 scripts/build-products-index.py"
   publish = "."
+
+[functions.managed-product]
+  included_files = ["404.html", "product-managed.html", "data/products-index.json", "data/products/*.json"]

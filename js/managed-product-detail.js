@@ -1,10 +1,4 @@
 (function(){
-  var mount = document.getElementById('managedProductDetail');
-  if(!mount) return;
-
-  var params = new URLSearchParams(window.location.search);
-  var slug = params.get('slug') || '';
-
   function clean(v){
     if(v === null || v === undefined) return '';
     if(Array.isArray(v)) return v.map(clean).filter(Boolean).join(' / ');
@@ -51,19 +45,15 @@
   }
   function appLabel(p){return clean(p.applicationGroup || p.application || 'Custom Project');}
   function materialLabel(p){return clean(p.material || p.materialGroup || 'Custom Material');}
-  function setMeta(p){
-    var title = clean(p.seoTitle || p.title);
-    var desc = clean(p.seoDescription || p.description);
+  function productMeta(p, slug){
+    var title = clean(p.seoTitle) || titleOf(p);
     var main = image(p.mainImage);
-    var canonical = 'https://olaytech.com/product-managed?slug=' + encodeURIComponent(slug);
-    if(title) document.title = title + (title.toLowerCase().indexOf('olaytech')===-1 ? ' | Olaytech' : '');
-    function set(selector, attrName, value){var el=document.querySelector(selector);if(el&&value)el.setAttribute(attrName,value);}
-    set('meta[name="description"]','content',desc);
-    set('link[rel="canonical"]','href',canonical);
-    set('meta[property="og:title"]','content',title);
-    set('meta[property="og:description"]','content',desc);
-    set('meta[property="og:url"]','content',canonical);
-    set('meta[property="og:image"]','content',main.indexOf('http')===0?main:'https://olaytech.com/'+main.replace(/^\//,''));
+    return {
+      title: title + (title.toLowerCase().indexOf('olaytech') === -1 ? ' | Olaytech' : ''),
+      description: clean(p.seoDescription || p.description) || subtitleOf(p),
+      canonical: 'https://olaytech.com/product-managed?slug=' + encodeURIComponent(slug),
+      image: main.indexOf('http') === 0 ? main : 'https://olaytech.com/' + main.replace(/^\//,'')
+    };
   }
   function pill(label, href, icon){
     if(!label) return '';
@@ -81,13 +71,22 @@
   function benefit(title, text, icon){
     return '<article class="fused-benefit"><span>'+icon+'</span><div><strong>'+esc(title)+'</strong><p>'+esc(text)+'</p></div></article>';
   }
-  function backUrl(p){return 'product-types?type=' + encodeURIComponent(typeLabel(p)) + '#products';}
   function whatsappUrl(title){
     return 'https://wa.me/8613957952677?text=' + encodeURIComponent('Hello Olaytech, I am interested in ' + title + '. Please send quotation details.');
   }
+  var categories = new Map([
+    ['Cosmetic Bags', 'cosmetic-bags'],
+    ['Toiletry Bags', 'toiletry-bags'],
+    ['Shopping Bags', 'shopping-bags'],
+    ['Cooler Bags', 'cooler-bags'],
+    ['Sports Bags', 'sports-bags'],
+    ['Drawstring Bags', 'drawstring-bags'],
+    ['Travel Organizers', 'travel-organizers'],
+    ['Card Binder Cases', 'card-binder'],
+    ['Custom OEM Bags', 'custom-oem-bags']
+  ]);
 
-  function render(p){
-    setMeta(p);
+  function renderProduct(p, slug){
     var title = titleOf(p);
     var subtitle = subtitleOf(p);
     var overview = overviewOf(p);
@@ -99,7 +98,7 @@
     gallery = [main].concat(gallery.filter(function(g){return g !== main;})).slice(0,8);
 
     var detailPhotos = gallery.length > 1 ? gallery : [main];
-    var categoryHref = 'product-types?type=' + encodeURIComponent(type) + '#products';
+    var categoryHref = (categories.get(type) || 'product-types?type=' + encodeURIComponent(type)) + '#products';
     var materialHref = 'materials?material=' + encodeURIComponent(material) + '#products';
     var appHref = 'applications?application=' + encodeURIComponent(app) + '#products';
     var logoText = clean(p.logo || 'Printing, embroidery, woven label, rubber patch or metal plate');
@@ -117,7 +116,7 @@
       + specRow('Logo Option', logoText)
       + specRow('MOQ', moqText);
 
-    mount.innerHTML = ''
+    return ''
       + '<div class="container fused-breadcrumb"><a href="/">Home</a><span>›</span><a href="product-types">By Type</a><span>›</span><a href="'+attr(categoryHref)+'">'+esc(type)+'</a><span>›</span><strong>'+esc(title)+'</strong></div>'
       + '<section class="container fused-product-shell">'
       + '  <div class="fused-product-media">'
@@ -177,8 +176,10 @@
       +      benefit('Flexible Customization','Size, structure, color, lining and packing can be adjusted.','⌁')
       +      benefit('Reliable Quality','Export QC helps every pouch meet order requirements.','◆')
       + '</section>'
-      + '<div class="fused-lightbox" aria-hidden="true"><button type="button" class="fused-lightbox-close" aria-label="Close image">×</button><img src="" alt="Large product image"></div>';
+      + '<div class="fused-lightbox" aria-hidden="true"><button type="button" class="fused-lightbox-close" aria-label="Close image">×</button><img alt="Large product image"></div>';
+  }
 
+  function bindGallery(mount){
     mount.querySelectorAll('.fused-thumbs button[data-img]').forEach(function(btn){
       btn.addEventListener('click', function(){
         var newImg = this.getAttribute('data-img');
@@ -215,6 +216,19 @@
     document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeLightbox(); });
   }
 
+  if(typeof module === 'object' && module.exports){
+    module.exports = { productMeta: productMeta, renderProduct: renderProduct, escapeHtml: esc };
+    return;
+  }
+
+  var mount = document.getElementById('managedProductDetail');
+  if(!mount) return;
+  if(mount.querySelector('.fused-product-shell')){
+    bindGallery(mount);
+    return;
+  }
+
+  var slug = new URLSearchParams(window.location.search).get('slug') || '';
   if(!slug){
     mount.innerHTML = '<div class="container"><div class="managed-empty">Missing product slug. Please open this product from the catalog page.</div></div>';
     return;
@@ -222,7 +236,17 @@
 
   fetch('data/products/' + encodeURIComponent(slug) + '.json', {cache:'no-store'})
     .then(function(r){ if(!r.ok) throw new Error('not found'); return r.json(); })
-    .then(render)
+    .then(function(product){
+      var meta = productMeta(product, slug);
+      document.title = meta.title;
+      document.querySelector('meta[name="description"]').content = meta.description;
+      var canonical = document.createElement('link');
+      canonical.rel = 'canonical';
+      canonical.href = meta.canonical;
+      document.head.appendChild(canonical);
+      mount.innerHTML = renderProduct(product, slug);
+      bindGallery(mount);
+    })
     .catch(function(){
       mount.innerHTML = '<div class="container"><div class="managed-empty"><h2>Product not found</h2><p>This product page is currently unavailable. Please return to the catalog or contact us for assistance.</p><a class="btn primary" href="product-types">Back To Products</a></div></div>';
     });
