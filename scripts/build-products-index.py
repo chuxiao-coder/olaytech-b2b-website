@@ -38,16 +38,18 @@ for path in sorted(PRODUCT_DIR.glob("*.json")):
 INDEX_FILE.parent.mkdir(parents=True, exist_ok=True)
 INDEX_FILE.write_text(json.dumps(products, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-urls = []
-for p in products:
-    slug = p.get("slug")
-    if slug:
-        urls.append(f"{DOMAIN}/product-managed?slug={slug}")
 xml = ["<?xml version=\"1.0\" encoding=\"UTF-8\"?>", '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-for url in urls:
+for product in products:
+    url = f"{DOMAIN}/product-managed?slug={product['slug']}"
     xml.append("  <url>")
     xml.append(f"    <loc>{escape(url)}</loc>")
-    xml.append(f"    <lastmod>{date.today().isoformat()}</lastmod>")
+    updated_at = str(product.get("updatedAt") or "").strip()
+    try:
+        lastmod = date.fromisoformat(updated_at[:10]).isoformat()
+    except ValueError:
+        lastmod = None
+    if lastmod:
+        xml.append(f"    <lastmod>{lastmod}</lastmod>")
     xml.append("    <changefreq>weekly</changefreq>")
     xml.append("    <priority>0.70</priority>")
     xml.append("  </url>")
