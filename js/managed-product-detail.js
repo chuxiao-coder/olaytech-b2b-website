@@ -106,6 +106,14 @@
     var colorText = clean(p.color || 'Custom color / pantone color support');
     var sizeText = clean(p.size || 'Custom size based on buyer requirement');
     var itemNo = clean(p.itemNo || p.sku || slug.toUpperCase());
+    var sampleChecks = Array.isArray(p.sampleChecks) ? p.sampleChecks.map(clean).filter(Boolean) : [];
+    var specHeading = sampleChecks.length ? 'Approve the ' + title + ' Sample' : 'Build This Bag Around Your Brand';
+    var specIntro = sampleChecks.length ? 'Review these points with your actual products before approving sample ' + itemNo + ' for bulk production.' : 'Review the available materials, branding methods and order specifications before requesting a sample or quotation.';
+    var specChecklist = sampleChecks.length ? sampleChecks : [
+      'Material, lining, zipper, puller and structure can be adjusted.',
+      'Logo position and logo method can be confirmed before sampling.',
+      'Retail packing, sample details and export carton requirements can be discussed with sales.'
+    ];
     var specRows = ''
       + specRow('Item No.', itemNo)
       + specRow('Product Type', clean(p.productType || type))
@@ -157,9 +165,9 @@
       + '<section class="container fused-spec-section">'
       + '  <div class="fused-spec-intro">'
       + '    <p class="fused-mini-kicker">Customization Support</p>'
-      + '    <h2>Build This Bag Around Your Brand</h2>'
-      + '    <p>Review the available materials, branding methods and order specifications before requesting a sample or quotation.</p>'
-      + '    <ul class="fused-spec-list"><li>Material, lining, zipper, puller and structure can be adjusted.</li><li>Logo position and logo method can be confirmed before sampling.</li><li>Retail packing, sample details and export carton requirements can be discussed with sales.</li></ul>'
+      + '    <h2>'+esc(specHeading)+'</h2>'
+      + '    <p>'+esc(specIntro)+'</p>'
+      + '    <ul class="fused-spec-list">'+specChecklist.map(function(check){return '<li>'+esc(check)+'</li>';}).join('')+'</ul>'
       + '    <div class="fused-spec-cta"><a href="contact?product='+encodeURIComponent(title)+'#design-brief">Send Custom Request</a><a class="secondary" href="'+attr(whatsappUrl(title))+'" target="_blank" rel="noopener">Ask On WhatsApp</a></div>'
       + '  </div>'
       + '  <div class="fused-spec-table-card"><h3>Product Specifications</h3><table class="fused-spec-table"><tbody>'+ specRows +'</tbody></table></div>'
