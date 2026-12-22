@@ -1,39 +1,45 @@
 {
   "pageUrl": "",
-  "size": "Custom size based on buyer requirements",
+  "size": "20 × 25 cm or 20 × 15 cm",
   "notes": "Imported from existing static HTML page. You can edit this record in /admin after CMS setup.",
   "mainImage": "/assets/uploads/detail-01.webp",
-  "color": "Custom color / Pantone available",
+  "color": "White, lemon yellow",
   "typeGroup": "Cosmetic Bags",
   "material": "Neoprene",
-  "cardTitle": "Neoprene Makeup Bag",
-  "cardSubtitle": "Waterproof, Lightweight & Travel Friendly",
-  "productType": "Makeup Bag",
+  "cardTitle": "Portable Quilted Neoprene Makeup Pouch",
+  "cardSubtitle": "Horizontal padded panels and a zip opening",
+  "productType": "Quilted Neoprene Cosmetic Pouch",
   "sourcePage": "",
   "keywords": [
-    "travel makeup bag"
+    "portable quilted neoprene makeup pouch",
+    "custom cosmetic bags wholesale"
   ],
-  "logo": "Printing (silk screen/heat transfer/hot stamping), embroidery, woven label, PU leather patch, silicone rubber patch, metal plate",
+  "logo": "Custom logo options by quote",
   "slug": "minimalist-neoprene-makeup-bag",
-  "updatedAt": "2026-07-07",
+  "updatedAt": "2026-12-22",
   "moq": "100 pcs",
   "applicationGroup": "Beauty & Cosmetic",
-  "application": "Travel, Daily Use, Beauty Storage, Business Trips, Outdoor Activities, Gym & Fitness, Home Organization",
+  "application": "Makeup and travel beauty storage",
   "gallery": [
-    "/assets/uploads/detail-02.jpg",
-    "/assets/uploads/main.webp",
-    "/assets/uploads/main-04.webp",
-    "/assets/uploads/main-03.webp"
+    "/assets/uploads/alibaba-11000031532505-1.webp",
+    "/assets/uploads/alibaba-11000031532505-2.webp"
   ],
   "status": "published",
   "typeTags": [
     "Toiletry Bags"
   ],
-  "itemNo": " OLLAYCO-1001",
+  "itemNo": "OLLAYCO-1001",
   "materialGroup": "Neoprene",
-  "title": "Minimalist Neoprene Makeup Bag Waterproof Travel Cosmetic Pouch for Women",
-  "seoTitle": "Custom Neoprene Cosmetic Bag Manufacturer | Soft Travel Makeup Pouch with Waterproof Material",
-  "description": "This travel makeup bag is designed with a simple and modern concept. It is a high-quality cosmetic storage product that combines fashionable appearance with practical functions. The travel makeup bag  is made of soft and durable diving material fabric. With its lightweight, shockproof, wear-resistant, water-repellent, and good rebound properties, it provides safe and reliable storage protection for cosmetics, skin care products, and personal care items. Unlike traditional hard cosmetic boxes, this cosmetic bag adopts a flexible structure design, providing a comfortable touch, a full and three-dimensional appearance, and good space utilization. It can easily accommodate makeup products such as foundation, lipstick, eyeshadow palettes, skincare bottles, and small beauty tools for daily use.\n\nThe travel makeup bag 's appearance features a pure color minimalist design, combined with exquisite three-dimensional shapes and smooth lines. The overall visual effect is elegant and simple, meeting the aesthetic demands of the modern lifestyle products in the European and American markets. The bag body is made of high-elastic diving fabric, crafted through professional cutting and precise sewing techniques, ensuring the product maintains a stable shape, while enhancing durability and service life. The soft inner lining structure can effectively reduce the collision and friction between products, providing additional protection for the internal items. The top zipper opening design is convenient for quick access and removal of items, and the smooth and durable zipper system enhances the daily usage experience.\n\nAs a professional cosmetic bag manufacturer, Guizhou O'lay Technology Co., Ltd. can provide OEM/ODM customization services based on customer brand requirements, including color customization, logo printing or embossing, size adjustment, fabric selection, packaging design, and other personalized solutions. With over 20 years of bag production experience, the company has a professional R&D team, rapid sample development capabilities, and strict quality control systems. From material procurement, production processing to finished product inspection, all are managed in a standardized manner to ensure that each product meets the quality requirements of the international market.\n\nThis diving material cosmetic bag is suitable for various application scenarios, including daily home cosmetic storage, travel cosmetic item organization, carrying personal care items for business trips, hotel toiletry storage, and daily carry for women. At the same time, it is also an ideal customization product choice for beauty brands, skincare brands, gift companies, e-commerce sellers, and retailers. With its advantages of being lightweight, highly protective, fashionable in appearance, and highly customizable, this product can meet the functional cosmetic storage product demands of different markets.",
-  "category": "Neoprene Bags",
-  "seoDescription": "Custom Neoprene Cosmetic Bag manufacturer offering waterproof, lightweight and durable makeup pouches with OEM/ODM solutions for beauty brands and global retailers."
+  "title": "Portable Quilted Neoprene Makeup Pouch",
+  "seoTitle": "Portable Quilted Neoprene Makeup Pouch | Custom Wholesale",
+  "description": "This portable neoprene pouch has three horizontal padded panels and a zip closure. The supplier listing shows two sizes for makeup and travel kits, starting at 100 pieces. Choose a size based on what the buyer needs to carry, then approve the logo position on the finished sample.",
+  "category": "Cosmetic Bags",
+  "seoDescription": "This portable neoprene pouch has three horizontal padded panels and a zip closure. Listed MOQ 100 pieces. Request a quote for your custom cosmetic bag order.",
+  "sampleChecks": [
+    "Pack the widest makeup item in the selected size and check clearance at the zipper ends.",
+    "Review how the padded panel seams affect the usable area for your logo.",
+    "Confirm the liner and zipper colors beside the white or lemon-yellow body sample."
+  ],
+  "alibabaProductId": "11000031532505",
+  "alibabaProductUrl": "https://www.alibaba.com/product-detail/Portable-Quilted-Puffer-Cosmetic-Bag-Custom_11000031532505.html"
 }
