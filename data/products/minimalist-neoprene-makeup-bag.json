@@ -3,18 +3,18 @@
   "size": "20 × 25 cm or 20 × 15 cm",
   "notes": "Imported from existing static HTML page. You can edit this record in /admin after CMS setup.",
   "mainImage": "/assets/uploads/detail-01.webp",
-  "color": "White, lemon yellow",
+  "color": "White, lemon yellow and gray options across listings",
   "typeGroup": "Cosmetic Bags",
   "material": "Neoprene",
   "cardTitle": "Portable Quilted Neoprene Makeup Pouch",
-  "cardSubtitle": "Horizontal padded panels and a zip opening",
-  "productType": "Quilted Neoprene Cosmetic Pouch",
+  "cardSubtitle": "20 × 25 cm or 20 × 15 cm · 100 pcs listed minimum",
+  "productType": "Cosmetic Bag",
   "sourcePage": "",
   "keywords": [
     "portable quilted neoprene makeup pouch",
-    "custom cosmetic bags wholesale"
+    "custom cosmetic bag wholesale"
   ],
-  "logo": "Custom logo options by quote",
+  "logo": "Custom artwork options by quote",
   "slug": "minimalist-neoprene-makeup-bag",
   "updatedAt": "2026-12-22",
   "moq": "100 pcs",
@@ -22,7 +22,8 @@
   "application": "Makeup and travel beauty storage",
   "gallery": [
     "/assets/uploads/alibaba-11000031532505-1.webp",
-    "/assets/uploads/alibaba-11000031532505-2.webp"
+    "/assets/uploads/alibaba-11000031532505-2.webp",
+    "/assets/uploads/alibaba-1601600376701-2.webp"
   ],
   "status": "published",
   "typeTags": [
@@ -31,15 +32,22 @@
   "itemNo": "OLLAYCO-1001",
   "materialGroup": "Neoprene",
   "title": "Portable Quilted Neoprene Makeup Pouch",
-  "seoTitle": "Portable Quilted Neoprene Makeup Pouch | Custom Wholesale",
-  "description": "This portable neoprene pouch has three horizontal padded panels and a zip closure. The supplier listing shows two sizes for makeup and travel kits, starting at 100 pieces. Choose a size based on what the buyer needs to carry, then approve the logo position on the finished sample.",
+  "seoTitle": "Portable Quilted Neoprene Makeup Pouch | Olaytech",
+  "description": "This portable neoprene pouch has three horizontal padded panels and a zip closure. The original listing offers 20 × 25 cm or 20 × 15 cm from 100 pieces. An additional listing shows gray and white in 20 × 25 cm from 200 pieces. Confirm the selected version and quantity when requesting a quote.",
   "category": "Cosmetic Bags",
-  "seoDescription": "This portable neoprene pouch has three horizontal padded panels and a zip closure. Listed MOQ 100 pieces. Request a quote for your custom cosmetic bag order.",
+  "seoDescription": "Portable Quilted Neoprene Makeup Pouch. Neoprene, 20 × 25 cm or 20 × 15 cm. Listed MOQ 100 pieces. Request an OEM quote and product sample from Olaytech.",
   "sampleChecks": [
-    "Pack the widest makeup item in the selected size and check clearance at the zipper ends.",
-    "Review how the padded panel seams affect the usable area for your logo.",
-    "Confirm the liner and zipper colors beside the white or lemon-yellow body sample."
+    "Check the color and logo placement against the ordered variant, especially for the gray and white 20 × 25 cm option."
   ],
   "alibabaProductId": "11000031532505",
-  "alibabaProductUrl": "https://www.alibaba.com/product-detail/Portable-Quilted-Puffer-Cosmetic-Bag-Custom_11000031532505.html"
+  "alibabaProductUrl": "https://www.alibaba.com/product-detail/Portable-Quilted-Puffer-Cosmetic-Bag-Custom_11000031532505.html",
+  "alibabaAdditionalListings": [
+    {
+      "id": "1601600376701",
+      "url": "https://www.alibaba.com/product-detail/OEM-Factory-Hot-Selling-Neoprene-Toiletry_1601600376701.html",
+      "supplierModel": "OLLAYCO-1302",
+      "size": "20 × 25 cm",
+      "minimumOrder": 200
+    }
+  ]
 }
