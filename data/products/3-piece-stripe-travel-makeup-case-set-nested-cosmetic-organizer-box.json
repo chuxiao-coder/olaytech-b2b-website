@@ -24,5 +24,24 @@
   "mainImage": "/assets/uploads/alibaba-11000036783063-1.webp",
   "alibabaProductId": "11000036783063",
   "alibabaProductUrl": "https://www.alibaba.com/product-detail/_11000036783063.html",
-  "itemNo": "ALB-11000036783063"
+  "itemNo": "ALB-11000036783063",
+  "priceTiers": [
+    {
+      "price": "$5.08",
+      "quantity": "100–499 pieces"
+    },
+    {
+      "price": "$4.78",
+      "quantity": "500–999 pieces"
+    },
+    {
+      "price": "$4.58",
+      "quantity": "1,000–9,999 pieces"
+    },
+    {
+      "price": "$1.18",
+      "quantity": "≥10,000 pieces"
+    }
+  ],
+  "colorCustomizationMoq": "500 pieces"
 }

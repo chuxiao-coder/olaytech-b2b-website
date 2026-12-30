@@ -26,7 +26,7 @@ summary_fields = [
     "mainImage", "logo", "moq", "updatedAt", "seoDescription"
 ]
 listing_fields = (
-    "price", "size", "moq", "model", "material", "logo",
+    "price", "size", "moq", "model", "material", "logo", "title",
     "sampleLeadTime", "productionLeadTime", "packaging", "shippingTerms",
 )
 
@@ -84,6 +84,7 @@ def render_category_page(page, marker, cards):
 
 alibaba = json.loads(ALIBABA_FILE.read_text(encoding="utf-8")) if ALIBABA_FILE.is_file() else {}
 alibaba_products = alibaba.get("products", {}) if alibaba.get("currency") == "USD" else {}
+supplier_shipping_terms = text(alibaba.get("supplierShippingTerms"))
 products = []
 category_cards = {category: [] for category in CATEGORY_PAGES}
 for path in sorted(PRODUCT_DIR.glob("*.json")):
@@ -106,6 +107,8 @@ for path in sorted(PRODUCT_DIR.glob("*.json")):
     if text(offer.get("siteImage")).lstrip("/") == main_image:
         listing = {key: text(offer[key]) for key in listing_fields if text(offer.get(key))}
     summary = {field: data.get(field, "") for field in summary_fields}
+    if supplier_shipping_terms:
+        summary["supplierShippingTerms"] = supplier_shipping_terms
     if listing:
         summary["alibabaListing"] = listing
         if listing.get("moq"):

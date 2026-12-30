@@ -95,7 +95,13 @@
     return new RegExp('(?:^|\\W)' + words + '(?:$|\\W)', 'i').test(text);
   }
 
-  function renderProduct(p, slug, listing = {}, catalog = []){
+  function confirmedFact(value){
+    var fact = clean(value);
+    var placeholder = /^(?:n\/a|tbd|on request|material details by quote|custom (?:logo|artwork) options by quote|confirm artwork options when requesting a quote|custom sizes? (?:available|based on buyer requirements)|custom colors? available)\.?$/i;
+    return placeholder.test(fact) || /\bto be confirmed\b/i.test(fact) ? '' : fact;
+  }
+
+  function renderProduct(p, slug, listing = {}, catalog = [], supplierShippingTerms = ''){
     var title = titleOf(p);
     var type = typeLabel(p);
     var categoryLabel = clean(p.detailCategory) || type;
@@ -104,35 +110,35 @@
     var main = image(p.mainImage || gallery[0]);
     gallery = Array.from(new Set([main].concat(gallery))).slice(0,8);
 
-    var moq = clean(p.detailMoq) || clean(listing.moq) || clean(p.moq);
+    var moq = confirmedFact(p.detailMoq) || confirmedFact(listing.moq) || confirmedFact(p.moq);
     var overview = overviewOf(p);
     if(moq){
       overview = overview.replace(/\bThe (?:(?:supplier listing|supplied listing|listing) starts at|listed (?:opening order|minimum order|minimum) is) [\d,]+ pieces\.\s*/gi, '').trim();
     }
 
-    var material = clean(listing.material) || clean(p.material) || clean(p.materialGroup);
+    var material = confirmedFact(listing.material) || confirmedFact(p.material);
     var price = clean(listing.price);
     var tiers = Array.isArray(p.priceTiers) ? p.priceTiers.filter(function(tier){
       return tier && clean(tier.price) && clean(tier.quantity);
     }) : [];
-    var priceLabel = price || tiers.length ? 'Unit price (USD)' : 'Price';
     var priceMarkup = tiers.length ? '<ul class="fused-price-tiers" aria-label="Unit prices by order quantity">'+tiers.map(function(tier){
       return '<li><strong>'+esc(tier.price)+'</strong><span>'+esc(tier.quantity)+'</span></li>';
-    }).join('')+'</ul>' : '<strong class="olaybag-unit-price">'+esc(price || 'On request')+'</strong>';
+    }).join('')+'</ul>' : '';
+    if(!priceMarkup && price){
+      priceMarkup = '<ul class="fused-price-tiers olaybag-price-range" aria-label="Listed unit price range"><li><strong>'+esc(price)+'</strong></li></ul>';
+    }
 
-    var pending = 'To be confirmed';
-    var model = clean(listing.model) || clean(p.alibabaSupplierModel) || clean(p.modelNumber);
-    var itemNo = clean(p.itemNo || p.sku);
-    var inspectionStandard = clean(p.qualityInspection) || 'Pre-shipment inspection reference covers dimensions, workmanship, closure function, branding and packaging. AQL sampling under ISO 2859-1 and acceptance limits can be agreed per order.';
-    var inspectionResult = clean(p.inspectionResult);
-    var inspection = inspectionStandard + (inspectionResult ? ' Reported result is ' + inspectionResult + '.' : ' Inspection results are to be confirmed for each order.');
+    var model = confirmedFact(listing.model) || confirmedFact(p.alibabaSupplierModel) || confirmedFact(p.modelNumber);
+    var inspectionStandard = confirmedFact(p.qualityInspection) || 'Suggested pre-shipment checks cover dimensions, workmanship, closure function, branding and packaging. Agree on the AQL sampling plan and acceptance limits before production.';
+    var inspectionResult = confirmedFact(p.inspectionResult);
+    var inspection = inspectionStandard + (inspectionResult ? ' Reported result is ' + inspectionResult + '.' : '');
     var specRows = ''
-      + specRow(model || !itemNo ? 'Model Number' : 'Item Reference', model || itemNo || pending)
-      + specRow('Logo Options', clean(p.detailLogoOptions) || clean(listing.logo) || clean(p.logo) || pending)
-      + specRow('Packaging', clean(listing.packaging) || clean(p.packaging) || pending)
+      + specRow('Model Number', model)
+      + specRow('Material', material && !mentionsValue(overview, material) ? material : '')
+      + specRow('Logo Options', confirmedFact(p.detailLogoOptions) || confirmedFact(listing.logo) || confirmedFact(p.logo))
+      + specRow('Packaging', confirmedFact(listing.packaging) || confirmedFact(p.packaging))
       + specRow('Quality Inspection', inspection)
-      + specRow('Shipping Terms', clean(listing.shippingTerms) || clean(p.shippingTerms) || pending);
-    var sampleChecks = p.showSampleChecks !== false && Array.isArray(p.sampleChecks) ? p.sampleChecks.map(clean).filter(Boolean) : [];
+      + specRow('Shipping Terms', confirmedFact(listing.shippingTerms) || confirmedFact(supplierShippingTerms) || confirmedFact(p.shippingTerms));
     var related = relatedProducts(p, slug, catalog, type);
     var quoteHref = 'contact?product=' + encodeURIComponent(title) + '#design-brief';
     var contactHref = attr(whatsappUrl(title));
@@ -141,15 +147,15 @@
       + '<a class="olaybag-quote-button" href="'+quoteHref+'">Request a quote</a>'
       + '</div>';
     var facts = [
-      ['Material', material && !mentionsValue(overview, material) ? material : ''],
       ['MOQ', moq],
-      ['Size', clean(listing.size) || clean(p.size)],
-      ['Color', clean(p.color)],
-      ['Sample', clean(listing.sampleLeadTime) || clean(p.sampleLeadTime)],
-      ['Bulk lead time', clean(listing.productionLeadTime) || clean(p.productionLeadTime)]
+      ['Size', confirmedFact(listing.size) || confirmedFact(p.size)],
+      ['Color', confirmedFact(p.color)],
+      ['Sample', confirmedFact(listing.sampleLeadTime) || confirmedFact(p.sampleLeadTime)],
+      ['Bulk lead time', confirmedFact(listing.productionLeadTime) || confirmedFact(p.productionLeadTime)]
     ].filter(function(fact){return fact[1];});
+    var colorMoq = confirmedFact(p.colorCustomizationMoq);
     var customization = [
-      ['Color Matching', 'Match your brand colors across fabric, zipper, lining and trims.'],
+      ['Color Matching', colorMoq ? 'Custom color orders start at ' + colorMoq + '.' : 'Match your brand colors across fabric, zipper, lining and trims.'],
       ['Custom Sizing', 'Adjust dimensions to fit your products.']
     ];
 
@@ -164,12 +170,12 @@
       + '  </div>'
       + '  <div class="olaybag-info">'
       + '    <p class="olaybag-category">'+esc(categoryLabel)+'</p>'
-      + '    <h1 id="olaybag-product-title">'+esc(p.detailTitle || title)+'</h1>'
+      + '    <h1 id="olaybag-product-title">'+esc(p.detailTitle || listing.title || title)+'</h1>'
       + '    <p class="olaybag-lead">'+esc(overview || subtitleOf(p))+'</p>'
-      + '    <div class="olaybag-pricing"><span>'+priceLabel+'</span>'+priceMarkup+'</div>'
-      + '    <dl class="olaybag-facts">'+facts.map(function(fact){
+      + (priceMarkup ? '    <div class="olaybag-pricing"><span>Unit price (USD)</span>'+priceMarkup+'</div>' : '')
+      + (facts.length ? '    <dl class="olaybag-facts">'+facts.map(function(fact){
           return '<div><dt>'+esc(fact[0])+'</dt><dd>'+esc(fact[1])+'</dd></div>';
-        }).join('')+'</dl>'
+        }).join('')+'</dl>' : '')
       + quoteButtons
       + '  </div>'
       + '</section>'
@@ -179,11 +185,7 @@
       + '</section>'
       + '<section class="olaybag-section"><h2>Customization</h2><dl class="olaybag-custom">'
       + customization.map(function(option){return '<div><dt>'+esc(option[0])+'</dt><dd>'+esc(option[1])+'</dd></div>';}).join('')
-      + '</dl>'
-      + (sampleChecks.length ? '<div class="olaybag-sample"><h3>Sample Approval</h3><ul>'+sampleChecks.map(function(check){
-          return '<li>'+esc(check)+'</li>';
-        }).join('')+'</ul></div>' : '')
-      + '</section>'
+      + '</dl></section>'
       + (related.length ? '<section class="olaybag-section"><h2>More '+esc(categoryLabel)+'</h2><div class="olaybag-related">'
       + related.map(function(product){
           return '<article class="olaybag-card"><a href="/product-managed?slug='+encodeURIComponent(product.slug)+'"><img src="'+attr(product.image)+'" alt="" loading="lazy" decoding="async"><h3>'+esc(product.title)+'</h3></a></article>';
@@ -272,7 +274,7 @@
       canonical.rel = 'canonical';
       canonical.href = meta.canonical;
       document.head.appendChild(canonical);
-      mount.innerHTML = renderProduct(product, slug, listing, catalog);
+      mount.innerHTML = renderProduct(product, slug, listing, catalog, summary && summary.supplierShippingTerms);
       bindGallery(mount);
     })
     .catch(function(){

@@ -47,7 +47,7 @@ export default function managedProduct(request) {
     `<meta property="og:url" content="${escapeHtml(meta.canonical)}">`,
     `<meta property="og:image" content="${escapeHtml(meta.image)}">`
   ].join('\n  ');
-  const content = renderProduct(product, slug, summary.alibabaListing, catalog);
+  const content = renderProduct(product, slug, summary.alibabaListing, catalog, summary.supplierShippingTerms);
   const html = template
     .replace(/<!-- product-metadata -->[\s\S]*?<!-- \/product-metadata -->/, () => markup)
     .replace(/<!-- product-content -->[\s\S]*?<!-- \/product-content -->/, () => content);
