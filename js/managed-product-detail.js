@@ -88,6 +88,7 @@
 
   function renderProduct(p, slug, listing = {}){
     var title = titleOf(p);
+    var detailTitle = clean(p.detailTitle);
     var subtitle = subtitleOf(p);
     var overview = overviewOf(p);
     var type = typeLabel(p);
@@ -106,7 +107,13 @@
     var moqText = clean(listing.moq) || clean(p.moq) || pending;
     var sizeText = clean(listing.size) || clean(p.size) || pending;
     var price = clean(listing.price);
-    var priceMarkup = price ? '<p class="fused-summary-text fused-product-price"><strong>'+esc(price)+'</strong><br><small>Alibaba reference price. Price varies by order quantity.</small></p>' : '';
+    var tiers = Array.isArray(p.priceTiers) ? p.priceTiers.filter(function(tier){
+      return tier && clean(tier.price) && clean(tier.quantity);
+    }) : [];
+    var tierMarkup = tiers.length ? '<ul class="fused-price-tiers" aria-label="Unit prices by order quantity">'+tiers.map(function(tier){
+      return '<li><strong>'+esc(tier.price)+'</strong><span>'+esc(tier.quantity)+'</span></li>';
+    }).join('')+'</ul>' : '';
+    var priceMarkup = !tierMarkup && price ? '<p class="fused-summary-text fused-product-price"><strong>'+esc(price)+'</strong><br><small>Alibaba reference price. Price varies by order quantity.</small></p>' : '';
     var inspectionStandard = clean(p.qualityInspection) || 'Pre-shipment inspection reference covers dimensions, workmanship, closure function, branding and packaging. AQL sampling under ISO 2859-1 and acceptance limits can be agreed per order.';
     var inspectionResult = clean(p.inspectionResult);
     var inspection = inspectionStandard + (inspectionResult ? ' Reported result is ' + inspectionResult + '.' : ' Inspection results are to be confirmed for each order.');
@@ -120,7 +127,7 @@
       'Retail packing, sample details and export carton requirements can be discussed with sales.'
     ];
     var specRows = ''
-      + specRow('Product Name', title)
+      + specRow('Product Name', detailTitle || title)
       + specRow('Model Number', clean(listing.model) || clean(p.alibabaSupplierModel) || clean(p.modelNumber) || pending)
       + specRow('Material', clean(listing.material) || clean(p.material) || pending)
       + specRow('Dimensions', sizeText)
@@ -128,7 +135,7 @@
       + specRow('Logo Options', logoText)
       + specRow('Sample Lead Time', clean(listing.sampleLeadTime) || clean(p.sampleLeadTime) || pending)
       + specRow('Production Lead Time', clean(listing.productionLeadTime) || clean(p.productionLeadTime) || pending)
-      + specRow('Bulk Price Range', price ? price + ' · Price varies by order quantity.' : 'Request a quote')
+      + specRow('Bulk Price Range', price ? price + (tierMarkup ? '' : ' · Price varies by order quantity.') : 'Request a quote')
       + specRow('Packaging', clean(listing.packaging) || clean(p.packaging) || pending)
       + specRow('Quality Inspection', inspection)
       + specRow('Shipping Terms', clean(listing.shippingTerms) || clean(p.shippingTerms) || pending);
@@ -145,8 +152,9 @@
       + '  </div>'
       + '  <div class="fused-product-summary">'
       + '    <p class="fused-kicker">OEM / ODM Custom Bag</p>'
-      + '    <h1>'+esc(title)+'</h1>'
+      + '    <h1'+(detailTitle ? ' class="fused-compact-product-title"' : '')+'>'+esc(detailTitle || title)+'</h1>'
       + '    <p class="fused-subtitle">'+esc(subtitle)+'</p>'
+      + tierMarkup
       + '    <div class="fused-pills">'
       +        pill(clean(p.productType || type), categoryHref, '▣')
       +        pill(short(material, 36), materialHref, '◇')
