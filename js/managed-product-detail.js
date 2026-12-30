@@ -86,8 +86,86 @@
     ['Custom OEM Bags', 'custom-oem-bags']
   ]);
 
+  var lightboxMarkup = '<div class="fused-lightbox" aria-hidden="true"><button type="button" class="fused-lightbox-close" aria-label="Close image">×</button><img alt="Large product image"></div>';
+
+  function renderOlaybagProduct(p, title, gallery, categoryHref, tierMarkup, specRows){
+    var quoteHref = 'contact?product=' + encodeURIComponent(title) + '#design-brief';
+    var contactHref = attr(whatsappUrl(title));
+    var quoteButtons = '<div class="olaybag-actions">'
+      + '<a class="olaybag-whatsapp" href="'+contactHref+'" target="_blank" rel="noopener">Get price on WhatsApp</a>'
+      + '<a class="olaybag-quote-button" href="'+quoteHref+'">Request a quote</a>'
+      + '</div>';
+    var facts = [
+      ['MOQ', p.moq],
+      ['Size', p.size],
+      ['Color', p.color],
+      ['Sample', p.sampleLeadTime],
+      ['Bulk lead time', p.productionLeadTime]
+    ].filter(function(fact){return clean(fact[1]);});
+    var logoOptions = clean(p.detailLogoOptions || p.logo);
+    var customization = [
+      ['Logo', logoOptions],
+      ['Color', 'Match your brand colors across fabric, zipper, lining and trims.'],
+      ['Size', 'Adjust dimensions to fit your products.'],
+      ['Packaging', p.packaging]
+    ];
+    var questions = [
+      ['What is the MOQ for this bag?', p.moq + '.'],
+      ['Can I change the color and add my logo?', clean(p.color) + ' Logo options: ' + logoOptions],
+      ['How long do samples and bulk orders take?', 'Samples take ' + p.sampleLeadTime + '. ' + p.productionLeadTime + ' Allow additional time for shipping.']
+    ];
+
+    return '<div class="olaybag-product"><div class="olaybag-wrap">'
+      + '<nav class="olaybag-crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="'+attr(categoryHref)+'">'+esc(typeLabel(p))+'</a><span aria-hidden="true">›</span><span aria-current="page">'+esc(title)+'</span></nav>'
+      + '<section class="olaybag-hero" aria-labelledby="olaybag-product-title">'
+      + '  <div class="olaybag-gallery">'
+      + '    <button class="olaybag-main-image" type="button" data-lightbox="'+attr(gallery[0])+'" aria-label="Enlarge product photo"><img id="managedMainImg" src="'+attr(gallery[0])+'" alt="'+attr(title)+'" fetchpriority="high" decoding="async"></button>'
+      + '    <div class="olaybag-thumbs">'
+      + gallery.map(function(src, index){
+          return '<button class="'+(index === 0 ? 'active' : '')+'" type="button" data-img="'+attr(src)+'" aria-pressed="'+(index === 0)+'" aria-label="Show product photo '+(index + 1)+'"><img src="'+attr(src)+'" alt="" loading="lazy" decoding="async"></button>';
+        }).join('')
+      + '    </div>'
+      + '  </div>'
+      + '  <div class="olaybag-info">'
+      + '    <p class="olaybag-category">'+esc(p.detailCategory)+'</p>'
+      + '    <h1 id="olaybag-product-title">'+esc(p.detailTitle || title)+'</h1>'
+      + '    <p class="olaybag-lead">'+esc(overviewOf(p))+'</p>'
+      + '    <div class="olaybag-pricing"><span>Unit price (USD)</span>'+tierMarkup+'</div>'
+      + '    <dl class="olaybag-facts">'+facts.map(function(fact){
+          return '<div><dt>'+esc(fact[0])+'</dt><dd>'+esc(fact[1])+'</dd></div>';
+        }).join('')+'</dl>'
+      + quoteButtons
+      + '  </div>'
+      + '</section>'
+      + '<section class="olaybag-section" id="procurement">'
+      + '  <h2 id="purchasing-information-title">Procurement Information</h2>'
+      + '  <table class="olaybag-spec" aria-labelledby="purchasing-information-title"><tbody>'+specRows
+      + specRow('Closure Type', 'Zipper')
+      + specRow('Application', p.application)
+      + '  </tbody></table>'
+      + '</section>'
+      + '<section class="olaybag-section"><h2>Customization</h2><dl class="olaybag-custom">'
+      + customization.map(function(option){return '<div><dt>'+esc(option[0])+'</dt><dd>'+esc(option[1])+'</dd></div>';}).join('')
+      + '</dl></section>'
+      + '<section class="olaybag-section olaybag-faq"><h2>FAQ</h2>'
+      + questions.map(function(question, index){
+          return '<details'+(index === 0 ? ' open' : '')+'><summary>'+esc(question[0])+'</summary><p>'+esc(question[1])+'</p></details>';
+        }).join('')
+      + '</section>'
+      + '<section class="olaybag-section"><h2>More Quilted Makeup Bags</h2><div class="olaybag-related">'
+      + p.relatedProducts.map(function(product){
+          return '<article class="olaybag-card"><a href="/product-managed?slug='+encodeURIComponent(product.slug)+'"><img src="'+attr(product.image)+'" alt="" loading="lazy" decoding="async"><h3>'+esc(product.title)+'</h3></a></article>';
+        }).join('')
+      + '</div></section>'
+      + '<section class="olaybag-quote"><h2>Quote This Bag</h2><p>Send your quantity, preferred size, logo requirements and delivery destination.</p>'
+      + quoteButtons + '</section>'
+      + '</div></div>'
+      + lightboxMarkup;
+  }
+
   function renderProduct(p, slug, listing = {}){
     var title = titleOf(p);
+    var olaybagLayout = p.detailLayout === 'olaybag';
     var detailTitle = clean(p.detailTitle);
     var subtitle = subtitleOf(p);
     var overview = overviewOf(p);
@@ -103,8 +181,8 @@
     var materialHref = 'materials?material=' + encodeURIComponent(material) + '#products';
     var appHref = 'applications?application=' + encodeURIComponent(app) + '#products';
     var pending = 'To be confirmed';
-    var logoText = clean(listing.logo) || clean(p.logo) || pending;
-    var moqText = clean(listing.moq) || clean(p.moq) || pending;
+    var logoText = clean(p.detailLogoOptions) || clean(listing.logo) || clean(p.logo) || pending;
+    var moqText = (olaybagLayout && clean(p.moq)) || clean(listing.moq) || clean(p.moq) || pending;
     var sizeText = clean(listing.size) || clean(p.size) || pending;
     var price = clean(listing.price);
     var tiers = Array.isArray(p.priceTiers) ? p.priceTiers.filter(function(tier){
@@ -139,6 +217,8 @@
       + specRow('Packaging', clean(listing.packaging) || clean(p.packaging) || pending)
       + specRow('Quality Inspection', inspection)
       + specRow('Shipping Terms', clean(listing.shippingTerms) || clean(p.shippingTerms) || pending);
+
+    if(olaybagLayout) return renderOlaybagProduct(p, title, gallery, categoryHref, tierMarkup, specRows);
 
     return ''
       + '<div class="container fused-breadcrumb"><a href="/">Home</a><span>›</span><a href="product-types">By Type</a><span>›</span><a href="'+attr(categoryHref)+'">'+esc(type)+'</a><span>›</span><strong>'+esc(title)+'</strong></div>'
@@ -202,19 +282,23 @@
       +      benefit('Flexible Customization','Size, structure, color, lining and packing can be adjusted.','⌁')
       +      benefit('Reliable Quality','Export QC helps every pouch meet order requirements.','◆')
       + '</section>'
-      + '<div class="fused-lightbox" aria-hidden="true"><button type="button" class="fused-lightbox-close" aria-label="Close image">×</button><img alt="Large product image"></div>';
+      + lightboxMarkup;
   }
 
   function bindGallery(mount){
-    mount.querySelectorAll('.fused-thumbs button[data-img]').forEach(function(btn){
-      btn.addEventListener('click', function(){
-        var newImg = this.getAttribute('data-img');
-        var img = document.getElementById('managedMainImg');
-        var zoom = mount.querySelector('.fused-zoom');
-        if(img) img.src = newImg;
-        if(zoom) zoom.setAttribute('data-lightbox', newImg);
-        mount.querySelectorAll('.fused-thumbs button').forEach(function(b){b.classList.remove('active');});
-        this.classList.add('active');
+    var buttons = mount.querySelectorAll('button[data-img]');
+    var mainImg = mount.querySelector('#managedMainImg');
+    var zoom = mount.querySelector('.fused-zoom, .olaybag-main-image');
+    buttons.forEach(function(button){
+      button.addEventListener('click', function(){
+        var source = button.getAttribute('data-img');
+        if(mainImg) mainImg.src = source;
+        if(zoom) zoom.setAttribute('data-lightbox', source);
+        buttons.forEach(function(thumb){
+          var selected = thumb === button;
+          thumb.classList.toggle('active', selected);
+          if(thumb.hasAttribute('aria-pressed')) thumb.setAttribute('aria-pressed', String(selected));
+        });
       });
     });
 
@@ -249,7 +333,7 @@
 
   var mount = document.getElementById('managedProductDetail');
   if(!mount) return;
-  if(mount.querySelector('.fused-product-shell')){
+  if(mount.querySelector('.fused-product-shell, .olaybag-product')){
     bindGallery(mount);
     return;
   }
