@@ -1293,8 +1293,7 @@ body.olay-product-detail-page .managed-large-gallery-section{display:none!import
 .olaybag-actions .olaybag-whatsapp:hover { background: #f0fbf4; }
 .olaybag-actions .olaybag-quote-button:hover { background: var(--bag-blush); }
 .olaybag-product a:focus-visible,
-.olaybag-product button:focus-visible,
-.olaybag-product summary:focus-visible {
+.olaybag-product button:focus-visible {
   outline: 2px solid var(--bag-rose);
   outline-offset: 2px;
 }
@@ -1331,30 +1330,13 @@ body.olay-product-detail-page .managed-large-gallery-section{display:none!import
   gap: 18px;
   margin: 0;
 }
+.olaybag-custom { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .olaybag-custom > div { padding-top: 11px; border-top: 2px solid var(--bag-gold); }
 .olaybag-custom dt {
   margin-bottom: 4px;
   font: 600 19px/1.35 var(--bag-display);
 }
-.olaybag-custom dd,
-.olaybag-faq details p { color: var(--bag-muted); font-size: 15px; }
-.olaybag-faq details {
-  max-width: 820px;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--bag-line);
-}
-.olaybag-faq summary {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  list-style: none;
-  font: 600 18px/1.4 var(--bag-display);
-  cursor: pointer;
-}
-.olaybag-faq summary::-webkit-details-marker { display: none; }
-.olaybag-faq summary::after { content: "+"; color: var(--bag-rose); }
-.olaybag-faq details[open] summary::after { content: "−"; }
-.olaybag-faq details p { margin: 8px 0 0; }
+.olaybag-custom dd { color: var(--bag-muted); font-size: 15px; }
 .olaybag-card {
   overflow: hidden;
   border: 1px solid var(--bag-line);
@@ -1378,7 +1360,7 @@ body.olay-product-detail-page .managed-large-gallery-section{display:none!import
 .olaybag-quote .olaybag-actions { max-width: 500px; }
 @media (max-width: 880px) {
   .olaybag-hero { grid-template-columns: minmax(0, 1fr); }
-  .olaybag-custom, .olaybag-related { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .olaybag-related { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 560px) {
   .olaybag-wrap { padding-inline: 18px; }

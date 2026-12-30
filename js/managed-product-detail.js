@@ -102,17 +102,9 @@
       ['Sample', p.sampleLeadTime],
       ['Bulk lead time', p.productionLeadTime]
     ].filter(function(fact){return clean(fact[1]);});
-    var logoOptions = clean(p.detailLogoOptions || p.logo);
     var customization = [
-      ['Logo', logoOptions],
-      ['Color', 'Match your brand colors across fabric, zipper, lining and trims.'],
-      ['Size', 'Adjust dimensions to fit your products.'],
-      ['Packaging', p.packaging]
-    ];
-    var questions = [
-      ['What is the MOQ for this bag?', p.moq + '.'],
-      ['Can I change the color and add my logo?', clean(p.color) + ' Logo options: ' + logoOptions],
-      ['How long do samples and bulk orders take?', 'Samples take ' + p.sampleLeadTime + '. ' + p.productionLeadTime + ' Allow additional time for shipping.']
+      ['Color Matching', 'Match your brand colors across fabric, zipper, lining and trims.'],
+      ['Custom Sizing', 'Adjust dimensions to fit your products.']
     ];
 
     return '<div class="olaybag-product"><div class="olaybag-wrap">'
@@ -139,19 +131,11 @@
       + '</section>'
       + '<section class="olaybag-section" id="procurement">'
       + '  <h2 id="purchasing-information-title">Procurement Information</h2>'
-      + '  <table class="olaybag-spec" aria-labelledby="purchasing-information-title"><tbody>'+specRows
-      + specRow('Closure Type', 'Zipper')
-      + specRow('Application', p.application)
-      + '  </tbody></table>'
+      + '  <table class="olaybag-spec" aria-labelledby="purchasing-information-title"><tbody>'+specRows+'</tbody></table>'
       + '</section>'
       + '<section class="olaybag-section"><h2>Customization</h2><dl class="olaybag-custom">'
       + customization.map(function(option){return '<div><dt>'+esc(option[0])+'</dt><dd>'+esc(option[1])+'</dd></div>';}).join('')
       + '</dl></section>'
-      + '<section class="olaybag-section olaybag-faq"><h2>FAQ</h2>'
-      + questions.map(function(question, index){
-          return '<details'+(index === 0 ? ' open' : '')+'><summary>'+esc(question[0])+'</summary><p>'+esc(question[1])+'</p></details>';
-        }).join('')
-      + '</section>'
       + '<section class="olaybag-section"><h2>More Quilted Makeup Bags</h2><div class="olaybag-related">'
       + p.relatedProducts.map(function(product){
           return '<article class="olaybag-card"><a href="/product-managed?slug='+encodeURIComponent(product.slug)+'"><img src="'+attr(product.image)+'" alt="" loading="lazy" decoding="async"><h3>'+esc(product.title)+'</h3></a></article>';
@@ -204,19 +188,25 @@
       'Logo position and logo method can be confirmed before sampling.',
       'Retail packing, sample details and export carton requirements can be discussed with sales.'
     ];
-    var specRows = ''
-      + specRow('Product Name', detailTitle || title)
-      + specRow('Model Number', clean(listing.model) || clean(p.alibabaSupplierModel) || clean(p.modelNumber) || pending)
-      + specRow('Material', clean(listing.material) || clean(p.material) || pending)
-      + specRow('Dimensions', sizeText)
-      + specRow('MOQ', moqText)
-      + specRow('Logo Options', logoText)
-      + specRow('Sample Lead Time', clean(listing.sampleLeadTime) || clean(p.sampleLeadTime) || pending)
-      + specRow('Production Lead Time', clean(listing.productionLeadTime) || clean(p.productionLeadTime) || pending)
-      + specRow('Bulk Price Range', price ? price + (tierMarkup ? '' : ' · Price varies by order quantity.') : 'Request a quote')
-      + specRow('Packaging', clean(listing.packaging) || clean(p.packaging) || pending)
-      + specRow('Quality Inspection', inspection)
-      + specRow('Shipping Terms', clean(listing.shippingTerms) || clean(p.shippingTerms) || pending);
+    var summaryLabels = ['Product Name', 'Material', 'Dimensions', 'MOQ', 'Sample Lead Time', 'Production Lead Time', 'Bulk Price Range'];
+    var specRows = [
+      ['Product Name', detailTitle || title],
+      ['Model Number', clean(listing.model) || clean(p.alibabaSupplierModel) || clean(p.modelNumber) || pending],
+      ['Material', clean(listing.material) || clean(p.material) || pending],
+      ['Dimensions', sizeText],
+      ['MOQ', moqText],
+      ['Logo Options', logoText],
+      ['Sample Lead Time', clean(listing.sampleLeadTime) || clean(p.sampleLeadTime) || pending],
+      ['Production Lead Time', clean(listing.productionLeadTime) || clean(p.productionLeadTime) || pending],
+      ['Bulk Price Range', price ? price + (tierMarkup ? '' : ' · Price varies by order quantity.') : 'Request a quote'],
+      ['Packaging', clean(listing.packaging) || clean(p.packaging) || pending],
+      ['Quality Inspection', inspection],
+      ['Shipping Terms', clean(listing.shippingTerms) || clean(p.shippingTerms) || pending]
+    ].filter(function(row){
+      return !olaybagLayout || !summaryLabels.includes(row[0]);
+    }).map(function(row){
+      return specRow(row[0], row[1]);
+    }).join('');
 
     if(olaybagLayout) return renderOlaybagProduct(p, title, gallery, categoryHref, tierMarkup, specRows);
 
