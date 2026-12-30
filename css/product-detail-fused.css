@@ -1274,6 +1274,7 @@ body.olay-product-detail-page .managed-large-gallery-section{display:none!import
 .olaybag-facts dt { color: var(--bag-muted); font-weight: 600; }
 .olaybag-facts dd,
 .olaybag-custom dd { margin: 0; }
+.olaybag-fact-link { color: var(--bag-rose); text-underline-offset: 2px; }
 .olaybag-actions {
   display: flex;
   flex-wrap: wrap;

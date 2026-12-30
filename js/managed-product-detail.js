@@ -146,12 +146,14 @@
       + '<a class="olaybag-whatsapp" href="'+contactHref+'" target="_blank" rel="noopener">Get price on WhatsApp</a>'
       + '<a class="olaybag-quote-button" href="'+quoteHref+'">Request a quote</a>'
       + '</div>';
+    var bulkLeadTime = confirmedFact(listing.productionLeadTime) || confirmedFact(p.productionLeadTime);
+    var scheduleInquiry = !bulkLeadTime && p.productionScheduleInquiry;
     var facts = [
       ['MOQ', moq],
       ['Size', confirmedFact(listing.size) || confirmedFact(p.size)],
       ['Color', confirmedFact(p.color)],
       ['Sample', confirmedFact(listing.sampleLeadTime) || confirmedFact(p.sampleLeadTime)],
-      ['Bulk lead time', confirmedFact(listing.productionLeadTime) || confirmedFact(p.productionLeadTime)]
+      ['Bulk lead time', scheduleInquiry ? 'Request a production schedule' : bulkLeadTime, scheduleInquiry ? quoteHref : '']
     ].filter(function(fact){return fact[1];});
     var colorMoq = confirmedFact(p.colorCustomizationMoq);
     var customization = [
@@ -174,7 +176,8 @@
       + '    <p class="olaybag-lead">'+esc(overview || subtitleOf(p))+'</p>'
       + (priceMarkup ? '    <div class="olaybag-pricing"><span>Unit price (USD)</span>'+priceMarkup+'</div>' : '')
       + (facts.length ? '    <dl class="olaybag-facts">'+facts.map(function(fact){
-          return '<div><dt>'+esc(fact[0])+'</dt><dd>'+esc(fact[1])+'</dd></div>';
+          var value = fact[2] ? '<a class="olaybag-fact-link" href="'+attr(fact[2])+'">'+esc(fact[1])+'</a>' : esc(fact[1]);
+          return '<div><dt>'+esc(fact[0])+'</dt><dd>'+value+'</dd></div>';
         }).join('')+'</dl>' : '')
       + quoteButtons
       + '  </div>'
