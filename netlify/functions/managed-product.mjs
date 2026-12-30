@@ -4,7 +4,8 @@ import productDetail from '../../js/managed-product-detail.js';
 const { escapeHtml, productMeta, renderProduct } = productDetail;
 const template = readFileSync('product-managed.html', 'utf8');
 const notFound = readFileSync('404.html', 'utf8');
-const published = new Map(JSON.parse(readFileSync('data/products-index.json', 'utf8')).map(product => [product.slug, product]));
+const catalog = JSON.parse(readFileSync('data/products-index.json', 'utf8'));
+const published = new Map(catalog.map(product => [product.slug, product]));
 const headers = {
   'Content-Type': 'text/html; charset=utf-8',
   'X-Content-Type-Options': 'nosniff',
@@ -46,7 +47,7 @@ export default function managedProduct(request) {
     `<meta property="og:url" content="${escapeHtml(meta.canonical)}">`,
     `<meta property="og:image" content="${escapeHtml(meta.image)}">`
   ].join('\n  ');
-  const content = renderProduct(product, slug, summary.alibabaListing);
+  const content = renderProduct(product, slug, summary.alibabaListing, catalog);
   const html = template
     .replace(/<!-- product-metadata -->[\s\S]*?<!-- \/product-metadata -->/, () => markup)
     .replace(/<!-- product-content -->[\s\S]*?<!-- \/product-content -->/, () => content);

@@ -17,7 +17,7 @@
   "logo": "Custom artwork options by quote",
   "slug": "minimalist-neoprene-makeup-bag",
   "updatedAt": "2026-12-22",
-  "moq": "100 pieces per design",
+  "moq": "100 pcs",
   "applicationGroup": "Beauty & Cosmetic",
   "application": "Makeup and travel beauty storage",
   "gallery": [
@@ -68,7 +68,8 @@
       "quantity": "≥30,000 pieces"
     }
   ],
-  "detailLayout": "olaybag",
+  "detailMoq": "100 pieces per design",
+  "showSampleChecks": false,
   "detailCategory": "Quilted Makeup Bags",
   "modelNumber": "11000031532505",
   "sampleLeadTime": "5–7 days",

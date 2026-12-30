@@ -1256,6 +1256,13 @@ body.olay-product-detail-page .managed-large-gallery-section{display:none!import
   border: 0;
 }
 .olaybag-pricing .fused-price-tiers strong { color: var(--bag-ink); }
+.olaybag-unit-price {
+  display: block;
+  margin-top: 5px;
+  color: var(--bag-ink);
+  font-size: clamp(20px, 2vw, 26px);
+  line-height: 1.2;
+}
 .olaybag-pricing .fused-price-tiers span { color: var(--bag-muted); }
 .olaybag-facts { margin: 0 0 22px; font-size: 14px; }
 .olaybag-facts > div {
@@ -1337,6 +1344,15 @@ body.olay-product-detail-page .managed-large-gallery-section{display:none!import
   font: 600 19px/1.35 var(--bag-display);
 }
 .olaybag-custom dd { color: var(--bag-muted); font-size: 15px; }
+.olaybag-sample {
+  max-width: 820px;
+  margin-top: 22px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: var(--bag-blush);
+}
+.olaybag-sample h3 { margin: 0; font: 600 19px/1.35 var(--bag-display); }
+.olaybag-sample ul { margin: 8px 0 0; padding-inline-start: 20px; color: var(--bag-muted); }
 .olaybag-card {
   overflow: hidden;
   border: 1px solid var(--bag-line);
