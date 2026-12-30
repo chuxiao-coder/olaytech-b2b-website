@@ -21,11 +21,13 @@
     count.textContent=state.filtered.length+' products';
     if(!state.filtered.length){grid.innerHTML='<div class="managed-empty">No products found. Try another keyword or clear filters.</div>';return}
     grid.innerHTML=state.filtered.map(function(p){
+      var price=p.alibabaListing && p.alibabaListing.price;
+      var priceMarkup=price?'<p class="catalog-product-price"><strong>'+esc(price)+'</strong><br><small>Price varies by order quantity.</small></p>':'';
       return '<a class="managed-card" href="product-managed.html?slug='+encodeURIComponent(p.slug)+'">' +
         '<img src="'+esc(img(p.mainImage))+'" alt="'+esc(p.title)+'">' +
         '<div class="managed-card-body"><h3>'+esc(p.title)+'</h3>' +
         '<div class="managed-meta">'+(p.productType?'<span>'+esc(p.productType)+'</span>':'')+(p.material?'<span>'+esc(p.material)+'</span>':'')+'</div>' +
-        '<p>'+esc((p.seoDescription||'OEM ODM custom bag project for B2B buyers.').slice(0,130))+'</p></div></a>'
+        priceMarkup+'<p>'+esc((p.seoDescription||'OEM ODM custom bag project for B2B buyers.').slice(0,130))+'</p></div></a>'
     }).join('')
   }
   fetch('data/products-index.json').then(function(r){return r.json()}).then(function(data){

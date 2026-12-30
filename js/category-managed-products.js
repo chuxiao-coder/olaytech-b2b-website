@@ -18,9 +18,11 @@
       grid.innerHTML=rows.map(function(p){
         var img=clean(p.mainImage).replace(/^\//,'');
         var name=title(p), mat=clean(p.material)||clean(p.materialGroup)||'Custom material', moq=clean(p.moq)||'MOQ by design';
+        var price=clean(p.alibabaListing && p.alibabaListing.price);
+        var priceMarkup=price?'<strong class="catalog-product-price">'+esc(price)+'</strong><small>Price varies by order quantity.</small>':'';
         return '<a class="catalog-product-card" href="product-managed?slug='+encodeURIComponent(clean(p.slug))+'">'+
           '<img src="'+esc(img)+'" alt="'+esc(name)+'" loading="lazy" decoding="async">'+
-          '<div><span>'+esc(clean(p.applicationGroup)||'OEM / ODM')+'</span><strong>'+esc(name)+'</strong><small>'+esc(mat)+' · Custom Logo · '+esc(moq)+'</small><p>'+esc(subtitle(p))+'</p></div></a>';
+          '<div><span>'+esc(clean(p.applicationGroup)||'OEM / ODM')+'</span><strong>'+esc(name)+'</strong><small>'+esc(mat)+' · Custom Logo · '+esc(moq)+'</small>'+priceMarkup+'<p>'+esc(subtitle(p))+'</p></div></a>';
       }).join('');
     });
   }).catch(function(){grids.forEach(function(grid){grid.innerHTML='<div class="catalog-empty-real">Products are temporarily unavailable. Please contact us for assistance.</div>';});});

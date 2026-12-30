@@ -273,9 +273,11 @@
       els.productGrid.innerHTML = '<div class="auto-empty">No products are available in this category yet. Please contact us for custom options.</div>';
     } else {
       els.productGrid.innerHTML = shown.map(function(p){
+        var price = clean(p.alibabaListing && p.alibabaListing.price);
+        var priceMarkup = price ? '<p class="catalog-product-price"><strong>'+escapeHtml(price)+'</strong><br><small>Price varies by order quantity.</small></p>' : '';
         return '<a class="auto-product-card" href="'+escapeAttr(url(p))+'">'
           + '<span class="auto-product-image"><img src="'+escapeAttr(image(p))+'" alt="'+escapeAttr(productTitle(p))+'" loading="lazy" decoding="async"></span>'
-          + '<span class="auto-product-content"><span class="auto-product-kicker">'+escapeHtml(kicker(p))+'</span><h3>'+escapeHtml(productTitle(p))+'</h3><p>'+escapeHtml(productSubtitle(p))+'</p><span class="auto-product-meta">'+meta(p).map(function(m){return '<span>'+escapeHtml(m)+'</span>';}).join('')+'</span></span>'
+          + '<span class="auto-product-content"><span class="auto-product-kicker">'+escapeHtml(kicker(p))+'</span><h3>'+escapeHtml(productTitle(p))+'</h3>'+priceMarkup+'<p>'+escapeHtml(productSubtitle(p))+'</p><span class="auto-product-meta">'+meta(p).map(function(m){return '<span>'+escapeHtml(m)+'</span>';}).join('')+'</span></span>'
           + '</a>';
       }).join('');
     }

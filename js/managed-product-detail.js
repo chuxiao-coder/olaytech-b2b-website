@@ -66,7 +66,7 @@
   function specRow(label, value){
     value = clean(value);
     if(!value) return '';
-    return '<tr><th>'+esc(label)+'</th><td>'+esc(value)+'</td></tr>';
+    return '<tr><th scope="row">'+esc(label)+'</th><td>'+esc(value)+'</td></tr>';
   }
   function benefit(title, text, icon){
     return '<article class="fused-benefit"><span>'+icon+'</span><div><strong>'+esc(title)+'</strong><p>'+esc(text)+'</p></div></article>';
@@ -86,7 +86,7 @@
     ['Custom OEM Bags', 'custom-oem-bags']
   ]);
 
-  function renderProduct(p, slug){
+  function renderProduct(p, slug, listing = {}){
     var title = titleOf(p);
     var subtitle = subtitleOf(p);
     var overview = overviewOf(p);
@@ -101,10 +101,15 @@
     var categoryHref = (categories.get(type) || 'product-types?type=' + encodeURIComponent(type)) + '#products';
     var materialHref = 'materials?material=' + encodeURIComponent(material) + '#products';
     var appHref = 'applications?application=' + encodeURIComponent(app) + '#products';
-    var logoText = clean(p.logo || 'Printing, embroidery, woven label, rubber patch or metal plate');
-    var moqText = clean(p.moq || 'Based on material, logo and structure');
-    var colorText = clean(p.color || 'Custom color / pantone color support');
-    var sizeText = clean(p.size || 'Custom size based on buyer requirement');
+    var pending = 'To be confirmed';
+    var logoText = clean(listing.logo) || clean(p.logo) || pending;
+    var moqText = clean(listing.moq) || clean(p.moq) || pending;
+    var sizeText = clean(listing.size) || clean(p.size) || pending;
+    var price = clean(listing.price);
+    var priceMarkup = price ? '<p class="fused-summary-text fused-product-price"><strong>'+esc(price)+'</strong><br><small>Alibaba reference price. Price varies by order quantity.</small></p>' : '';
+    var inspectionStandard = clean(p.qualityInspection) || 'Pre-shipment inspection reference covers dimensions, workmanship, closure function, branding and packaging. AQL sampling under ISO 2859-1 and acceptance limits can be agreed per order.';
+    var inspectionResult = clean(p.inspectionResult);
+    var inspection = inspectionStandard + (inspectionResult ? ' Reported result is ' + inspectionResult + '.' : ' Inspection results are to be confirmed for each order.');
     var itemNo = clean(p.itemNo || p.sku || slug.toUpperCase());
     var sampleChecks = Array.isArray(p.sampleChecks) ? p.sampleChecks.map(clean).filter(Boolean) : [];
     var specHeading = sampleChecks.length ? 'Approve the ' + title + ' Sample' : 'Build This Bag Around Your Brand';
@@ -115,14 +120,18 @@
       'Retail packing, sample details and export carton requirements can be discussed with sales.'
     ];
     var specRows = ''
-      + specRow('Item No.', itemNo)
-      + specRow('Product Type', clean(p.productType || type))
-      + specRow('Material', material)
-      + specRow('Application', app)
-      + specRow('Color', colorText)
-      + specRow('Size', sizeText)
-      + specRow('Logo Option', logoText)
-      + specRow('MOQ', moqText);
+      + specRow('Product Name', title)
+      + specRow('Model Number', clean(listing.model) || clean(p.alibabaSupplierModel) || clean(p.modelNumber) || pending)
+      + specRow('Material', clean(listing.material) || clean(p.material) || pending)
+      + specRow('Dimensions', sizeText)
+      + specRow('MOQ', moqText)
+      + specRow('Logo Options', logoText)
+      + specRow('Sample Lead Time', clean(listing.sampleLeadTime) || clean(p.sampleLeadTime) || pending)
+      + specRow('Production Lead Time', clean(listing.productionLeadTime) || clean(p.productionLeadTime) || pending)
+      + specRow('Bulk Price Range', price ? price + ' · Price varies by order quantity.' : 'Request a quote')
+      + specRow('Packaging', clean(listing.packaging) || clean(p.packaging) || pending)
+      + specRow('Quality Inspection', inspection)
+      + specRow('Shipping Terms', clean(listing.shippingTerms) || clean(p.shippingTerms) || pending);
 
     return ''
       + '<div class="container fused-breadcrumb"><a href="/">Home</a><span>›</span><a href="product-types">By Type</a><span>›</span><a href="'+attr(categoryHref)+'">'+esc(type)+'</a><span>›</span><strong>'+esc(title)+'</strong></div>'
@@ -144,6 +153,7 @@
       +        pill(short(app, 34), appHref, '◉')
       + '    </div>'
       + '    <p class="fused-summary-text">'+esc(overview)+'</p>'
+      + priceMarkup
       + '    <div class="fused-cta-row"><a class="fused-btn fused-btn-primary" href="contact?product='+encodeURIComponent(title)+'#design-brief">✉ Get A Quote</a><a class="fused-btn fused-btn-outline" target="_blank" rel="noopener" href="'+attr(whatsappUrl(title))+'">☏ WhatsApp</a></div>'
       + '    <div class="fused-service-row">'
       +        benefit('OEM/ODM','Custom Service','▢')
@@ -170,7 +180,7 @@
       + '    <ul class="fused-spec-list">'+specChecklist.map(function(check){return '<li>'+esc(check)+'</li>';}).join('')+'</ul>'
       + '    <div class="fused-spec-cta"><a href="contact?product='+encodeURIComponent(title)+'#design-brief">Send Custom Request</a><a class="secondary" href="'+attr(whatsappUrl(title))+'" target="_blank" rel="noopener">Ask On WhatsApp</a></div>'
       + '  </div>'
-      + '  <div class="fused-spec-table-card"><h3>Product Specifications</h3><table class="fused-spec-table"><tbody>'+ specRows +'</tbody></table></div>'
+      + '  <div class="fused-spec-table-card"><h3 id="purchasing-information-title">Purchasing Information</h3><table class="fused-spec-table" aria-labelledby="purchasing-information-title"><tbody>'+ specRows +'</tbody></table></div>'
       + '</section>'
       + '<section class="container fused-photo-section">'
       + '  <div class="fused-section-head fused-photo-head"><div><h2>Product Detail Photos</h2><p>Review material texture, inner structure, zipper details, logo position and practical use scenarios.</p></div><a href="contact?product='+encodeURIComponent(title)+'#design-brief">View More Details →</a></div>'
@@ -242,9 +252,16 @@
     return;
   }
 
-  fetch('data/products/' + encodeURIComponent(slug) + '.json', {cache:'no-store'})
-    .then(function(r){ if(!r.ok) throw new Error('not found'); return r.json(); })
-    .then(function(product){
+  Promise.all([
+    fetch('data/products/' + encodeURIComponent(slug) + '.json', {cache:'no-store'})
+      .then(function(r){ if(!r.ok) throw new Error('not found'); return r.json(); }),
+    fetch('data/alibaba-product-offers.json', {cache:'no-store'})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .catch(function(){ return null; })
+  ])
+    .then(function([product, offers]){
+      var offer = offers && offers.currency === 'USD' && offers.products && offers.products[slug];
+      var listing = offer && image(offer.siteImage) === image(product.mainImage) ? offer : undefined;
       var meta = productMeta(product, slug);
       document.title = meta.title;
       document.querySelector('meta[name="description"]').content = meta.description;
@@ -252,7 +269,7 @@
       canonical.rel = 'canonical';
       canonical.href = meta.canonical;
       document.head.appendChild(canonical);
-      mount.innerHTML = renderProduct(product, slug);
+      mount.innerHTML = renderProduct(product, slug, listing);
       bindGallery(mount);
     })
     .catch(function(){

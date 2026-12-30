@@ -4,7 +4,7 @@ import productDetail from '../../js/managed-product-detail.js';
 const { escapeHtml, productMeta, renderProduct } = productDetail;
 const template = readFileSync('product-managed.html', 'utf8');
 const notFound = readFileSync('404.html', 'utf8');
-const published = new Set(JSON.parse(readFileSync('data/products-index.json', 'utf8')).map(product => product.slug));
+const published = new Map(JSON.parse(readFileSync('data/products-index.json', 'utf8')).map(product => [product.slug, product]));
 const headers = {
   'Content-Type': 'text/html; charset=utf-8',
   'X-Content-Type-Options': 'nosniff',
@@ -21,7 +21,8 @@ export default function managedProduct(request) {
   const url = new URL(request.url);
   const slug = url.searchParams.get('slug');
   const headOnly = request.method === 'HEAD';
-  if (!slug || !published.has(slug)) {
+  const summary = slug && published.get(slug);
+  if (!summary) {
     return new Response(headOnly ? null : notFound, {
       status: 404,
       headers: { ...headers, 'X-Robots-Tag': 'noindex' }
@@ -45,7 +46,7 @@ export default function managedProduct(request) {
     `<meta property="og:url" content="${escapeHtml(meta.canonical)}">`,
     `<meta property="og:image" content="${escapeHtml(meta.image)}">`
   ].join('\n  ');
-  const content = renderProduct(product, slug);
+  const content = renderProduct(product, slug, summary.alibabaListing);
   const html = template
     .replace(/<!-- product-metadata -->[\s\S]*?<!-- \/product-metadata -->/, () => markup)
     .replace(/<!-- product-content -->[\s\S]*?<!-- \/product-content -->/, () => content);
