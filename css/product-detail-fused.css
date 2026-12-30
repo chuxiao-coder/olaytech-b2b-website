@@ -1257,6 +1257,11 @@ body.olay-product-detail-page .managed-large-gallery-section{display:none!import
 }
 .olaybag-pricing .fused-price-tiers strong { color: var(--bag-ink); }
 .olaybag-pricing .olaybag-price-range { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 681px) {
+  .olaybag-pricing .fused-price-tiers:has(> li:nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 .olaybag-pricing .fused-price-tiers span { color: var(--bag-muted); }
 .olaybag-facts { margin: 0 0 22px; font-size: 14px; }
 .olaybag-facts > div {
